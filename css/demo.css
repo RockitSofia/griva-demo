@@ -1,0 +1,56 @@
+/* Демо слой: лентата най-горе, съобщението долу и блокът след записване.
+   Зарежда се след site.css или admin.css и не ползва техните променливи.
+   Само два цвята: #351a2b (тъмният) и #edccbe (светлият). Всичко, което демото казва, е тъмен блок със светъл текст. */
+
+/* ---------- лента най-горе на сайта ---------- */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; row-gap: 0; box-sizing: border-box; margin: 0; padding: 0 max(clamp(1rem, 2.2vw, 2rem), calc((100vw - 100rem) / 2)); background: #351a2b; color: #edccbe; font-family: 'Jost', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 400; line-height: 1.35; letter-spacing: 0.01em; text-align: left; }
+.demo-bar-say { margin: 0 auto 0 0; padding: 0.5rem 0; max-width: none; }
+.demo-bar-say strong { font-weight: 500; }
+/* връзката и бутонът са високи 44px за пръст, макар че редът изглежда тънък */
+.demo-bar-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.5rem; color: inherit; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.22em; }
+.demo-bar-reset { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin: 0; padding: 0 0.75rem; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* рамката на бутона е по-ниска от мястото за натискане */
+.demo-bar-reset::before { content: ''; position: absolute; inset: 0.375rem 0; z-index: -1; border: 2px solid #edccbe; border-radius: 0; }
+.demo-bar-reset:active { color: #351a2b; }
+.demo-bar-reset:active::before { background: #edccbe; }
+.demo-bar-link:focus-visible, .demo-bar-reset:focus-visible { outline: 3px solid #edccbe; outline-offset: -3px; }
+.demo-bar-reset:focus-visible::before { border-color: transparent; } /* при фокус рамката е външната, не двете заедно */
+@media (hover: hover) and (pointer: fine) {
+  .demo-bar-link:hover { text-decoration-thickness: 0.14em; }
+  .demo-bar-reset:hover { color: #351a2b; }
+  .demo-bar-reset:hover::before { background: #edccbe; }
+}
+/* на телефон: изречението е на първия ред, връзката и бутонът са на втория */
+@media (max-width: 43.99em) {
+  .demo-bar-say { flex: 1 1 100%; padding: 0.625rem 0 0; }
+  .demo-bar-link { margin-left: -0.5rem; white-space: normal; }
+  .demo-bar-reset { margin-left: auto; }
+}
+/* под 360px: малко по-дребно, за да останат връзката и бутонът на един ред */
+@media (max-width: 22.49em) {
+  .demo-bar { column-gap: 0.5rem; font-size: 0.875rem; }
+  .demo-bar-reset { padding: 0 0.5rem; }
+}
+
+/* ---------- съобщение долу в средата (и на сайта, и на панела) ---------- */
+.demo-toast { position: fixed; inset: auto 0 calc(1rem + env(safe-area-inset-bottom, 0px)) 0; z-index: 2147483647; box-sizing: border-box; width: fit-content; max-width: min(34rem, calc(100% - 2rem)); height: auto; max-height: 60vh; margin: 0 auto; padding: 0.875rem 1.125rem; overflow: hidden; border: 2px solid #edccbe; border-radius: 2px; background: #351a2b; color: #edccbe; font-family: 'Jost', system-ui, sans-serif; font-size: 1.0625rem; font-weight: 400; line-height: 1.4; letter-spacing: 0.01em; text-align: left; text-wrap: pretty; opacity: 0; pointer-events: none; }
+.demo-toast.is-on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-toast { transition: opacity 160ms ease; }
+}
+
+/* ---------- след записване: покана към панела ---------- */
+.done-demo { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; box-sizing: border-box; width: 100%; max-width: 36rem; margin: 0; padding: clamp(1.125rem, 4vw, 1.5rem); background: #351a2b; color: #edccbe; font-family: 'Jost', system-ui, sans-serif; letter-spacing: 0.01em; }
+.done-demo-say { margin: 0; max-width: none; font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem); font-weight: 500; line-height: 1.35; }
+.done-demo-note { margin: 0; max-width: none; font-size: 0.9375rem; font-weight: 400; line-height: 1.5; }
+/* видът на бутона идва от site.css; това долу важи само ако там липсва */
+:where(.done-demo) :where(.button) { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; border: 0; border-radius: 0; font-family: 'Jost', system-ui, sans-serif; font-size: 1.0625rem; font-weight: 500; line-height: 1.25; letter-spacing: 0.01em; text-decoration: none; cursor: pointer; }
+/* в тъмния блок бутонът е светъл; на тесен екран надписът може да мине на два реда */
+.done-demo .button { box-sizing: border-box; max-width: 100%; padding: 0.5rem 1.5rem; border: 2px solid #edccbe; background: #edccbe; color: #351a2b; white-space: normal; text-align: center; }
+.done-demo .button:focus-visible { outline: 3px solid #edccbe; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .done-demo .button:hover { background: #351a2b; color: #edccbe; } /* остава светлата рамка */
+}
+@media (max-width: 30em) {
+  .done-demo .button { align-self: stretch; padding-inline: 1rem; }
+}

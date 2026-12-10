@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Грива — фризьорски салон в Пловдив · Запази час онлайн (демо)</title>
+<meta name="description" content="Демо сайт на измисления фризьорски салон „Грива“ в Пловдив: услуги и цени, свободни часове и записване онлайн.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#edccbe">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Грива — демо сайт за фризьорски салон">
+<meta property="og:description" content="Примерен сайт с онлайн записване и панел за салона. Салонът е измислен.">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:locale:alternate" content="en_GB">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Serif+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/griva-zala.jpg" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="stylesheet" href="css/demo.css?v=1">
+</head>
+<body>
+<a class="skip" href="#zapazi">Към записването</a>
+
+<!-- Демо лента: казва, че салонът е измислен; връзка към панела и бутон „Отначало“ -->
+<div class="demo-bar" id="demo-bar" role="note">
+  <p class="demo-bar-say"><strong>Демо.</strong> Салонът „Грива“ е измислен.</p>
+  <a class="demo-bar-link" href="admin.html">Панел на салона · ПИН 1234</a>
+  <button class="demo-bar-reset" type="button" data-demo-reset>Отначало</button>
+</div>
+
+<header class="hero" id="top">
+  <div class="hero-media" id="hero-media">
+    <img class="hero-img is-on" src="img/griva-zala.jpg" width="2400" height="1340" fetchpriority="high"
+         style="--pos: 50% 42%; --pos-m: 34% 50%"
+         alt="Залата на салона: голям прозорец вляво, монстера в саксия и два тъмнолилави кадифени стола пред кръгли огледала">
+  </div>
+
+  <nav class="topbar" aria-label="Основна навигация">
+    <a class="mark" href="#top" aria-label="Грива, към началото">Грива</a>
+    <ul class="toplinks">
+      <li class="wide"><a class="navlink" href="#tseni">Цени</a></li>
+      <li class="wide"><a class="navlink" href="#rabota">Работата</a></li>
+      <li class="wide"><a class="navlink" href="#salonat">Салонът</a></li>
+      <li class="wide"><a class="navlink" href="#podarak">Ваучер</a></li>
+      <li class="wide"><a class="navlink" href="#kontakti">Контакти</a></li>
+      <li class="narrow"><a class="button button-accent button-small" href="#zapazi">Запази час</a></li>
+      <li class="lang"><a class="navlink lang-link" href="en/index.html" hreflang="en" lang="en" aria-label="English version">EN</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-bottom">
+    <div class="hero-row">
+      <p class="hero-lead" data-rise style="--i:2">Фризьорски салон за жени, мъже и деца в центъра на Пловдив, ул.&nbsp;„Примерна“&nbsp;12. Запазваш час онлайн и ти се обаждаме да го потвърдим.</p>
+      <div class="hero-live" data-rise style="--i:3" aria-live="polite">
+        <p class="hero-when" id="hero-when">Свободни часове</p>
+        <ul class="hero-slots" id="hero-slots">
+          <li><a class="hero-slot" href="#zapazi">Виж календара</a></li>
+        </ul>
+        <a class="button button-accent hero-cta" href="#zapazi">Запази час</a>
+      </div>
+    </div>
+    <h1 class="hero-name"><span class="hero-word" data-line>ГРИВА</span><span class="sr-only">, фризьорски салон в Пловдив</span></h1>
+  </div>
+</header>
+
+<main>
+
+  <!-- Записване: живият календар -->
+  <section class="book" id="zapazi" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="book-head grid">
+        <h2 id="book-h" class="head" data-reveal>Запази час</h2>
+        <p class="book-intro" data-reveal>Календарът показва свободните часове за следващия месец. Оставяш име и телефон, обаждаме ти се и часът е записан на твое име.</p>
+      </div>
+
+      <noscript><p class="book-nojs">Календарът със свободните часове работи с JavaScript. Включи го в браузъра си или се обади на 0850&nbsp;000&nbsp;001.</p></noscript>
+      <form class="book-form grid" id="booking" novalidate onsubmit="return false">
+        <div class="book-pick" data-reveal>
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Услуга</legend>
+            <div class="svc-list" id="svc-list"></div>
+          </fieldset>
+
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Ден <span class="pick-month" id="pick-month"></span></legend>
+            <div class="day-grid" id="day-strip"></div>
+          </fieldset>
+
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Час</legend>
+            <p class="time-note small" id="time-note" aria-live="polite">Зареждам свободните часове…</p>
+            <div class="time-grid" id="time-grid"></div>
+          </fieldset>
+        </div>
+
+        <div class="book-details" data-reveal>
+          <p class="book-summary" id="book-summary" aria-live="polite"></p>
+
+          <label class="fld">
+            <span class="fld-label">Име</span>
+            <input class="field" name="first" autocomplete="given-name" autocapitalize="words" maxlength="30" required>
+          </label>
+          <label class="fld">
+            <span class="fld-label">Фамилия</span>
+            <input class="field" name="last" autocomplete="family-name" autocapitalize="words" maxlength="30" required>
+          </label>
+          <label class="fld">
+            <span class="fld-label">Телефон</span>
+            <input class="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="phone-hint">
+          </label>
+          <p class="fld-hint" id="phone-hint">На него ти се обаждаме, за да потвърдим часа. В демото може да е измислен, например 0888&nbsp;123&nbsp;456.</p>
+          <label class="fld">
+            <span class="fld-label">Имейл <span class="fld-opt">по желание</span></span>
+            <input class="field" name="email" type="email" autocomplete="email" aria-describedby="email-hint">
+          </label>
+          <p class="fld-hint" id="email-hint">На него идват потвърждението и напомняне вечерта преди часа.</p>
+          <label class="fld">
+            <span class="fld-label">Бележка</span>
+            <textarea class="field" name="note" rows="2" maxlength="300" placeholder="Например: искам да запазя дължината"></textarea>
+          </label>
+          <label class="fld-check">
+            <input type="checkbox" name="promo" value="1">
+            <span class="fld-check-text">Искам да получавам съобщения за промоции и новини от салона
+              <small>Можеш да се откажеш по всяко време.</small></span>
+          </label>
+          <label class="hp" aria-hidden="true">Уебсайт <input name="website" tabindex="-1" autocomplete="off"></label>
+
+          <button class="button button-accent button-wide" id="book-submit" type="submit">Изпрати заявката</button>
+          <p class="book-status" id="book-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="book-done" id="book-done" hidden></div>
+    </div>
+  </section>
+
+  <!-- Цени -->
+  <section class="prices" id="tseni" aria-labelledby="prices-h">
+    <div class="wrap">
+      <h2 id="prices-h" class="price-line" data-reveal>
+        <span class="price-l1">Дамско подстригване</span>
+        <span class="price-l2"><span class="price-block nums">18 €</span></span>
+      </h2>
+      <div class="price-under grid" data-reveal>
+        <p class="price-say">Дамското подстригване е 18&nbsp;€, мъжкото 10&nbsp;€, детското 8&nbsp;€. Боядисването, балеажът и прическите са в списъка отдолу.</p>
+        <button type="button" class="button button-accent price-go" data-pick-service="women-cut">Запази подстригване</button>
+      </div>
+      <table class="price-table" data-reveal>
+        <caption class="sr-only">Услуги, времетраене и цени</caption>
+        <thead>
+          <tr><th scope="col">Услуга</th><th scope="col">Време</th><th scope="col">Цена</th><th scope="col"><span class="sr-only">Записване</span></th></tr>
+        </thead>
+        <tbody id="price-rows">
+          <tr><th scope="row"><span class="svc-name">Дамско подстригване</span><span class="svc-note"><span class="svc-bit">брои се за безплатното десето</span></span></th><td class="nums">45 мин</td><td class="nums price">18 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Мъжко подстригване</span><span class="svc-note"><span class="svc-bit">брои се за безплатното десето</span></span></th><td class="nums">30 мин</td><td class="nums price">10 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Детско подстригване</span><span class="svc-note"><span class="svc-bit">до 12 години</span> <span class="svc-bit">брои се за безплатното десето</span></span></th><td class="nums">30 мин</td><td class="nums price">8 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Измиване и сешоар</span></th><td class="nums">45 мин</td><td class="nums price">14 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Боядисване на корени</span><span class="svc-note"><span class="svc-bit">с измиване и сешоар</span></span></th><td class="nums">90 мин</td><td class="nums price">32 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Балеаж</span><span class="svc-note"><span class="svc-bit">с тониране и сешоар</span></span></th><td class="nums">180 мин</td><td class="nums price">85 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Официална прическа</span></th><td class="nums">60 мин</td><td class="nums price">30 €</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="price-note" id="price-note" hidden>Някои цени предстоят. Ще ти кажем цената при обаждането за потвърждение.</p>
+    </div>
+  </section>
+
+  <!-- Преди и след -->
+  <section class="show" id="rabota" aria-labelledby="show-h">
+    <div class="show-plate" data-reveal>
+      <figure class="plate" id="plate">
+        <div class="plate-half">
+          <img id="ba-before" src="img/kare-predi.jpg" width="640" height="1280" loading="lazy" alt="Преди: дълга коса до кръста с изтънели краища">
+          <span class="plate-tag">Преди</span>
+        </div>
+        <div class="plate-half">
+          <img id="ba-after" src="img/kare-sled.jpg" width="640" height="1280" loading="lazy" alt="След: право каре до раменете">
+          <span class="plate-tag">След</span>
+        </div>
+      </figure>
+    </div>
+    <div class="show-text">
+      <div class="show-tabs" role="tablist" aria-label="Примери преди и след" data-reveal>
+        <button type="button" class="show-tab" role="tab" aria-selected="true" aria-controls="plate" data-ba="kare"
+                data-before-alt="Преди: дълга коса до кръста с изтънели краища" data-after-alt="След: право каре до раменете"
+                data-text="Дълга коса с изтънели краища, скъсена до право каре на нивото на раменете.">Каре</button>
+        <button type="button" class="show-tab" role="tab" aria-selected="false" aria-controls="plate" data-ba="mazhko"
+                data-before-alt="Преди: гъста пораснала коса, която покрива врата" data-after-alt="След: къса коса с чист врат"
+                data-text="Пораснала коса, подстригана късо отстрани и отзад, с чиста линия на врата.">Мъжко подстригване</button>
+      </div>
+      <div class="show-mid" data-reveal>
+        <h2 id="show-h" class="head">Преди и след</h2>
+        <p class="show-desc" id="show-desc">Дълга коса с изтънели краища, скъсена до право каре на нивото на раменете.</p>
+      </div>
+      <div class="show-cells" data-reveal>
+        <a class="cell cell-ink" href="#zapazi">Запази час</a>
+        <a class="cell cell-tone" href="#" data-demo="social">Още в Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Последни прически: лента -->
+  <section class="reel" aria-labelledby="reel-h">
+    <div class="reel-head wrap">
+      <h2 id="reel-h" class="reel-title" data-reveal>Последни прически <span class="reel-count nums">4</span></h2>
+      <div class="social reel-social">
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="Instagram на салона"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg><span>Instagram</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="TikTok на салона"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></a>
+      </div>
+    </div>
+    <div class="reel-row" id="reel-row" tabindex="0" role="region" aria-label="Снимки на прически, превърти настрани">
+      <figure class="frame"><img src="img/rabota-01.jpg" width="640" height="960" loading="lazy" alt="Дълга руса коса на меки вълни, снимана отзад"></figure>
+      <figure class="frame"><img src="img/rabota-02.jpg" width="640" height="960" loading="lazy" alt="Късо подстригване тип „пикси“ в меден цвят, по-дълго отгоре"></figure>
+      <figure class="frame"><img src="img/rabota-03.jpg" width="640" height="960" loading="lazy" alt="Късо мъжко подстригване, по-светло и по-дълго отгоре, скъсено на тила"></figure>
+      <figure class="frame"><img src="img/rabota-04.jpg" width="640" height="960" loading="lazy" alt="Нисък кок от руса коса с пуснати кичури отпред"></figure>
+    </div>
+  </section>
+
+  <!-- Салонът -->
+  <section class="salon" id="salonat" aria-labelledby="salon-h">
+    <div class="wrap">
+      <div class="salon-top">
+        <dl class="facts" data-reveal>
+          <div><dt>Фризьор</dt><dd>Ива</dd></div>
+          <div><dt>Адрес</dt><dd>ул.&nbsp;„Примерна“&nbsp;12, Пловдив</dd></div>
+          <div><dt>Работно време</dt><dd>понеделник – събота, <span class="nums">09:00–18:00</span></dd></div>
+          <div><dt>Продукти</dt><dd>професионални бои и грижа за коса, без амоняк при боядисване на корени</dd></div>
+        </dl>
+        <div class="salon-text">
+          <h2 id="salon-h" class="head" data-reveal>Салонът</h2>
+          <p class="salon-para" data-reveal>„Грива“ е на ул.&nbsp;„Примерна“&nbsp;12, в центъра на Пловдив. Стените са в пудрено розово. През големия прозорец към улицата влиза дневна светлина и цветът на косата се вижда такъв, какъвто е. При Ива сядаш на едно от двете места пред кръглите огледала.</p>
+        </div>
+      </div>
+
+      <div class="salon-photos">
+        <figure class="sp sp-a shutter" data-reveal>
+          <img src="img/griva-stol.jpg" width="1152" height="1536" loading="lazy" alt="Тъмнолилав кадифен стол пред кръгло огледало с месингова рамка, отстрани дъбов плот с кафяви стъклени шишета">
+          <figcaption class="small">Мястото пред огледалото</figcaption>
+        </figure>
+        <figure class="sp sp-b shutter" data-reveal>
+          <img src="img/griva-prozorets.jpg" width="1024" height="1536" loading="lazy" alt="Монстера в глинена саксия до големия прозорец към улицата, слънце по розовата стена">
+          <figcaption class="small">Прозорецът към улицата</figcaption>
+        </figure>
+        <figure class="sp sp-c shutter" data-reveal>
+          <img src="img/griva-mivka.jpg" width="905" height="1207" loading="lazy" alt="Мивка за измиване на коса с тъмнолилаво кадифено кресло, на рафта до нея сгънати розови кърпи">
+          <figcaption class="small">Мивката</figcaption>
+        </figure>
+        <figure class="sp sp-d shutter" data-reveal>
+          <img src="img/griva-instrumenti.jpg" width="897" height="1196" loading="lazy" alt="Две ножици, гребен, две щипки и кръгла четка върху плот от терацо">
+          <figcaption class="small">Ножици, гребен и четка</figcaption>
+        </figure>
+        <figure class="sp sp-e shutter" data-reveal>
+          <img src="img/griva-raft.jpg" width="906" height="680" loading="lazy" alt="Дъбов рафт с шишета с помпа и бели туби без марка, над него месингова лампа, вдясно зелено растение">
+          <figcaption class="small">Рафтът с продуктите</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Всяко десето подстригване и ваучер -->
+  <section class="gift" id="podarak" aria-labelledby="loyal-h">
+    <div class="wrap gift-grid">
+      <div class="gift-part">
+        <div class="tally" data-reveal aria-hidden="true">
+          <p class="tally-top"><span>Подстригвания</span><span class="nums">9 от 10</span></p>
+          <ol class="tally-row">
+            <li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li><li class="free">10</li>
+          </ol>
+          <p class="tally-foot">Следващото е безплатно</p>
+        </div>
+        <h2 id="loyal-h" class="head gift-h" data-reveal>Всяко десето подстригване е безплатно</h2>
+        <p data-reveal>Броят се дамското, мъжкото и детското подстригване. Познаваме те по телефонния номер, с който записваш час. Ако дойдеш без час, добавяме подстригването след това.</p>
+        <p data-reveal>Когато запазиш час, сайтът ти казва кое поред е подстригването. Десетото е безплатно. Ще ти го кажем и в салона.</p>
+      </div>
+      <div class="gift-part">
+        <div class="voucher" data-reveal aria-hidden="true">
+          <div class="voucher-main">
+            <p class="v-name">Грива</p>
+            <p class="v-what">Ваучер за подарък</p>
+          </div>
+          <p class="v-price nums">20 €</p>
+        </div>
+        <h2 class="head gift-h" data-reveal>Подари посещение в салона</h2>
+        <p data-reveal>Ваучерът важи за всяка услуга в салона. Стойността я избираш ти, от 20&nbsp;€ нагоре. Купува се в салона: обади се и ще го приготвим предварително.</p>
+        <a class="button button-bone gift-call" href="tel:+359850000001" data-reveal>Обади се: 0850 000 001</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отзиви -->
+  <section class="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <h2 id="proof-h" class="head proof-h" data-reveal>Отзиви</h2>
+    </div>
+    <div class="reviews" id="otzivi" hidden>
+      <div class="reviews-head wrap">
+        <p class="reviews-sample">Примерни отзиви. В твоя сайт тук излизат отзивите ти от Google.</p>
+      </div>
+      <div class="reviews-track" id="reviews-track" tabindex="0" role="region" aria-label="Примерни отзиви. Мести се със стрелките.">
+        <ul class="reviews-list" id="reviews-list" aria-label="Примерни отзиви"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Една дума е бутонът -->
+  <a class="band" href="#zapazi" aria-labelledby="band-word" aria-describedby="band-say">
+    <span class="band-say" id="band-say">Избери свободен час от календара. Ще ти се обадим, за да го потвърдим.</span>
+    <svg class="band-arrow" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M12 36 36 12M16 12h20v20" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+    <span class="band-word" id="band-word">Запази</span>
+  </a>
+
+  <!-- Контакти -->
+  <section class="contact" id="kontakti" aria-labelledby="contact-h">
+    <h2 id="contact-h" class="head contact-h wrap">Контакти</h2>
+    <ul class="rows">
+      <li class="row"><span>Салон „Грива“</span></li>
+      <li class="row"><a href="#" data-demo="map">ул.&nbsp;„Примерна“&nbsp;12</a></li>
+      <li class="row"><span>Пловдив, център</span></li>
+      <li class="row"><span>Понеделник&nbsp;– събота <span class="nums">09:00–18:00</span></span></li>
+      <li class="row row-phone"><a class="nums" href="tel:+359850000001">0850 000 001</a></li>
+    </ul>
+    <div class="contact-more wrap">
+      <p>В неделя почиваме.</p>
+      <div class="social contact-social">
+        <a class="button button-bone social-btn social-viber" href="viber://chat?number=%2B359850000001" aria-label="Пиши ни във Viber: 0850 000 001"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602c-.167 0-.303.135-.304.302 0 .167.133.303.3.305 1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334.002.167.14.3.307.3.166-.002.3-.138.3-.304-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695c-.19-.032-.4.005-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948-.008.046-.01.093-.007.14 0 .136.022.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014c.13.042.265.064.402.063.046.002.092 0 .138-.008.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248-.217-.383-.454-.756-.71-1.115-.25-.34-.826-1.033-.83-1.035-.137-.165-.31-.265-.502-.297zm4.49.88c-.158.002-.29.124-.3.282-.01.167.115.312.282.324 1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57-.002.168.13.306.3.31.166.003.305-.13.31-.297.025-1.175-.334-2.193-1.067-2.994-.74-.81-1.777-1.253-3.05-1.346h-.024zm.463 1.63c-.16.002-.29.127-.3.287-.008.167.12.31.288.32.523.028.875.175 1.113.422.24.245.388.62.416 1.164.01.167.15.295.318.287.167-.008.295-.15.287-.317-.03-.644-.215-1.178-.58-1.557-.367-.378-.893-.574-1.52-.607h-.018z"/></svg><span>Viber</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="Instagram на салона"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg><span>Instagram</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="TikTok на салона"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></a>
+      </div>
+    </div>
+    <div class="map wrap">
+      <div class="map-frame map-demo"><p>Тук стои картата с адреса на твоя салон.</p></div>
+      <div class="map-how">
+        <h3 class="map-h" id="kak">Как да стигнеш</h3>
+        <p>Входът е откъм улицата, на партера. На две минути пеша има платен паркинг.</p>
+        <a class="button button-accent map-go" href="#" data-demo="map">Упътване в Google Maps</a>
+        <a class="link-plain" href="#" data-demo="map">Отвори салона в Google Maps</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-top wrap">
+    <div class="foot-invite">
+      <p class="foot-line">До скоро на „Примерна“&nbsp;12.</p>
+      <a class="button button-ink" href="#zapazi">Запази час</a>
+    </div>
+    <ul class="foot-links">
+      <li><a class="link" href="#" data-demo="social">Instagram</a></li>
+      <li><a class="link" href="#" data-demo="social">TikTok</a></li>
+      <li><a class="link" href="#" data-demo="map">Google Maps</a></li>
+      <li><a class="link" href="viber://chat?number=%2B359850000001">Viber</a></li>
+      <li><a class="link lang-foot" href="en/index.html" hreflang="en" lang="en">English</a></li>
+    </ul>
+  </div>
+  <div class="foot-legal wrap">
+    <p>Демо сайт. Салонът, адресът, телефоните, клиентите и отзивите са измислени. Снимките са създадени с изкуствен интелект.</p>
+    <button class="link-plain foot-reset" type="button" data-demo-reset>Демото отначало</button>
+    <a class="link-plain" href="#top">Към началото</a>
+  </div>
+  <p class="foot-name" aria-hidden="true">Грива</p>
+</footer>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/schedule.js?v=1"></script>
+<script src="js/demo.js?v=1"></script>
+<script src="js/booking.js?v=1"></script>
+<script src="js/site.js?v=1"></script>
+</body>
+</html>

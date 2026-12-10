@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Griva — hair salon in Plovdiv · Book online (demo)</title>
+<meta name="description" content="Demo site of Griva, a made-up hair salon in Plovdiv, Bulgaria: services and prices, available times and online booking.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#edccbe">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Griva — demo site for a hair salon">
+<meta property="og:description" content="A sample site with online booking and a panel for the salon. The salon is made up.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="bg_BG">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Serif+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../img/griva-zala.jpg" fetchpriority="high">
+<link rel="stylesheet" href="../css/site.css?v=1">
+<link rel="stylesheet" href="../css/demo.css?v=1">
+</head>
+<body>
+<a class="skip" href="#zapazi">Skip to booking</a>
+
+<!-- Demo bar: says the salon is made up; link to the panel and the "Start over" button -->
+<div class="demo-bar" id="demo-bar" role="note">
+  <p class="demo-bar-say"><strong>Demo.</strong> Griva is a made-up salon.</p>
+  <a class="demo-bar-link" href="../admin.html">Salon panel · PIN 1234</a>
+  <button class="demo-bar-reset" type="button" data-demo-reset>Start over</button>
+</div>
+
+<header class="hero" id="top">
+  <div class="hero-media" id="hero-media">
+    <img class="hero-img is-on" src="../img/griva-zala.jpg" width="2400" height="1340" fetchpriority="high"
+         style="--pos: 50% 42%; --pos-m: 34% 50%"
+         alt="The salon: a large window on the left, a monstera in a pot and two aubergine velvet chairs in front of round mirrors">
+  </div>
+
+  <nav class="topbar" aria-label="Main navigation">
+    <a class="mark" href="#top" aria-label="Griva, back to the top">Griva</a>
+    <ul class="toplinks">
+      <li class="wide"><a class="navlink" href="#tseni">Prices</a></li>
+      <li class="wide"><a class="navlink" href="#rabota">Our work</a></li>
+      <li class="wide"><a class="navlink" href="#salonat">The salon</a></li>
+      <li class="wide"><a class="navlink" href="#podarak">Voucher</a></li>
+      <li class="wide"><a class="navlink" href="#kontakti">Contact</a></li>
+      <li class="narrow"><a class="button button-accent button-small" href="#zapazi">Book now</a></li>
+      <li class="lang"><a class="navlink lang-link" href="../index.html" hreflang="bg" lang="bg" aria-label="Българска версия">BG</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-bottom">
+    <div class="hero-row">
+      <p class="hero-lead" data-rise style="--i:2">Hair salon for women, men and children in the centre of Plovdiv, 12&nbsp;Primerna&nbsp;St. Book online and we will call you to confirm.</p>
+      <div class="hero-live" data-rise style="--i:3" aria-live="polite">
+        <p class="hero-when" id="hero-when">Available times</p>
+        <ul class="hero-slots" id="hero-slots">
+          <li><a class="hero-slot" href="#zapazi">See the calendar</a></li>
+        </ul>
+        <a class="button button-accent hero-cta" href="#zapazi">Book now</a>
+      </div>
+    </div>
+    <h1 class="hero-name"><span class="hero-word" data-line>GRIVA</span><span class="sr-only">, hair salon in Plovdiv</span></h1>
+  </div>
+</header>
+
+<main>
+
+  <!-- Booking: the live calendar -->
+  <section class="book" id="zapazi" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="book-head grid">
+        <h2 id="book-h" class="head" data-reveal>Book an appointment</h2>
+        <p class="book-intro" data-reveal>The calendar shows the available times for the next month. Leave your name and phone number. We will call you to confirm, and the appointment is then booked in your name.</p>
+      </div>
+
+      <noscript><p class="book-nojs">The calendar of available times needs JavaScript. Turn it on in your browser or call +359&nbsp;850&nbsp;000&nbsp;001.</p></noscript>
+      <form class="book-form grid" id="booking" novalidate onsubmit="return false">
+        <div class="book-pick" data-reveal>
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Service</legend>
+            <div class="svc-list" id="svc-list"></div>
+          </fieldset>
+
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Day <span class="pick-month" id="pick-month"></span></legend>
+            <div class="day-grid" id="day-strip"></div>
+          </fieldset>
+
+          <fieldset class="pick-group">
+            <legend class="pick-legend">Time</legend>
+            <p class="time-note small" id="time-note" aria-live="polite">Loading available times…</p>
+            <div class="time-grid" id="time-grid"></div>
+          </fieldset>
+        </div>
+
+        <div class="book-details" data-reveal>
+          <p class="book-summary" id="book-summary" aria-live="polite"></p>
+
+          <label class="fld">
+            <span class="fld-label">First name</span>
+            <input class="field" name="first" autocomplete="given-name" autocapitalize="words" maxlength="30" required>
+          </label>
+          <label class="fld">
+            <span class="fld-label">Surname</span>
+            <input class="field" name="last" autocomplete="family-name" autocapitalize="words" maxlength="30" required>
+          </label>
+          <label class="fld">
+            <span class="fld-label">Phone</span>
+            <input class="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="phone-hint">
+          </label>
+          <p class="fld-hint" id="phone-hint">We will call this number to confirm the time. In the demo it can be made up, for example 0888&nbsp;123&nbsp;456.</p>
+          <label class="fld">
+            <span class="fld-label">Email <span class="fld-opt">optional</span></span>
+            <input class="field" name="email" type="email" autocomplete="email" aria-describedby="email-hint">
+          </label>
+          <p class="fld-hint" id="email-hint">The confirmation is sent to this address, with a reminder the evening before.</p>
+          <label class="fld">
+            <span class="fld-label">Note</span>
+            <textarea class="field" name="note" rows="2" maxlength="300" placeholder="For example: I'd like to keep the length"></textarea>
+          </label>
+          <label class="fld-check">
+            <input type="checkbox" name="promo" value="1">
+            <span class="fld-check-text">I'd like to hear about offers and other news from the salon
+              <small>You can unsubscribe at any time.</small></span>
+          </label>
+          <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+
+          <button class="button button-accent button-wide" id="book-submit" type="submit">Send the request</button>
+          <p class="book-status" id="book-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="book-done" id="book-done" hidden></div>
+    </div>
+  </section>
+
+  <!-- Prices -->
+  <section class="prices" id="tseni" aria-labelledby="prices-h">
+    <div class="wrap">
+      <h2 id="prices-h" class="price-line" data-reveal>
+        <span class="price-l1">Women's haircut</span>
+        <span class="price-l2"><span class="price-block nums">18 €</span></span>
+      </h2>
+      <div class="price-under grid" data-reveal>
+        <p class="price-say">A women's haircut is 18&nbsp;€, a men's 10&nbsp;€ and a children's 8&nbsp;€. Colouring, balayage and occasion styling are in the list below.</p>
+        <button type="button" class="button button-accent price-go" data-pick-service="women-cut">Book a haircut</button>
+      </div>
+      <table class="price-table" data-reveal>
+        <caption class="sr-only">Services, duration and prices</caption>
+        <thead>
+          <tr><th scope="col">Service</th><th scope="col">Duration</th><th scope="col">Price</th><th scope="col"><span class="sr-only">Booking</span></th></tr>
+        </thead>
+        <tbody id="price-rows">
+          <tr><th scope="row"><span class="svc-name">Women's haircut</span><span class="svc-note"><span class="svc-bit">counts towards the free 10th</span></span></th><td class="nums">45 min</td><td class="nums price">18 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Men's haircut</span><span class="svc-note"><span class="svc-bit">counts towards the free 10th</span></span></th><td class="nums">30 min</td><td class="nums price">10 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Children's haircut</span><span class="svc-note"><span class="svc-bit">up to age 12</span> <span class="svc-bit">counts towards the free 10th</span></span></th><td class="nums">30 min</td><td class="nums price">8 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Wash and blow-dry</span></th><td class="nums">45 min</td><td class="nums price">14 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Root colour</span><span class="svc-note"><span class="svc-bit">wash and blow-&#8288;dry included</span></span></th><td class="nums">90 min</td><td class="nums price">32 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Balayage</span><span class="svc-note"><span class="svc-bit">toner and blow-&#8288;dry included</span></span></th><td class="nums">180 min</td><td class="nums price">85 €</td><td></td></tr>
+          <tr><th scope="row"><span class="svc-name">Occasion styling</span></th><td class="nums">60 min</td><td class="nums price">30 €</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="price-note" id="price-note" hidden>Some prices are still to be set. We will tell you the price when we call to confirm.</p>
+    </div>
+  </section>
+
+  <!-- Before and after -->
+  <section class="show" id="rabota" aria-labelledby="show-h">
+    <div class="show-plate" data-reveal>
+      <figure class="plate" id="plate">
+        <div class="plate-half">
+          <img id="ba-before" src="../img/kare-predi.jpg" width="640" height="1280" loading="lazy" alt="Before: waist-length hair with thin ends">
+          <span class="plate-tag">Before</span>
+        </div>
+        <div class="plate-half">
+          <img id="ba-after" src="../img/kare-sled.jpg" width="640" height="1280" loading="lazy" alt="After: a straight shoulder-length bob">
+          <span class="plate-tag">After</span>
+        </div>
+      </figure>
+    </div>
+    <div class="show-text">
+      <div class="show-tabs" role="tablist" aria-label="Before and after examples" data-reveal>
+        <button type="button" class="show-tab" role="tab" aria-selected="true" aria-controls="plate" data-ba="kare"
+                data-before-alt="Before: waist-length hair with thin ends" data-after-alt="After: a straight shoulder-length bob"
+                data-text="Long hair with thin ends, cut to a straight bob at shoulder level.">Bob</button>
+        <button type="button" class="show-tab" role="tab" aria-selected="false" aria-controls="plate" data-ba="mazhko"
+                data-before-alt="Before: thick, grown-out hair covering the neck" data-after-alt="After: short hair with a clean neckline"
+                data-text="Grown-out hair, cut short at the sides and back, with a clean neckline.">Men's haircut</button>
+      </div>
+      <div class="show-mid" data-reveal>
+        <h2 id="show-h" class="head">Before and after</h2>
+        <p class="show-desc" id="show-desc">Long hair with thin ends, cut to a straight bob at shoulder level.</p>
+      </div>
+      <div class="show-cells" data-reveal>
+        <a class="cell cell-ink" href="#zapazi">Book now</a>
+        <a class="cell cell-tone" href="#" data-demo="social">More on Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest hairstyles: the strip -->
+  <section class="reel" aria-labelledby="reel-h">
+    <div class="reel-head wrap">
+      <h2 id="reel-h" class="reel-title" data-reveal>Latest hairstyles <span class="reel-count nums">4</span></h2>
+      <div class="social reel-social">
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="The salon's Instagram"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg><span>Instagram</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="The salon's TikTok"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></a>
+      </div>
+    </div>
+    <div class="reel-row" id="reel-row" tabindex="0" role="region" aria-label="Photos of hairstyles, scroll sideways">
+      <figure class="frame"><img src="../img/rabota-01.jpg" width="640" height="960" loading="lazy" alt="Long blonde hair in soft waves, seen from behind"></figure>
+      <figure class="frame"><img src="../img/rabota-02.jpg" width="640" height="960" loading="lazy" alt="Short copper pixie cut, longer on top"></figure>
+      <figure class="frame"><img src="../img/rabota-03.jpg" width="640" height="960" loading="lazy" alt="Short men's cut, lighter and longer on top, shorter at the nape"></figure>
+      <figure class="frame"><img src="../img/rabota-04.jpg" width="640" height="960" loading="lazy" alt="Low chignon in blonde hair with loose strands at the front"></figure>
+    </div>
+  </section>
+
+  <!-- The salon -->
+  <section class="salon" id="salonat" aria-labelledby="salon-h">
+    <div class="wrap">
+      <div class="salon-top">
+        <dl class="facts" data-reveal>
+          <div><dt>Hairdresser</dt><dd>Iva</dd></div>
+          <div><dt>Address</dt><dd>12&nbsp;Primerna&nbsp;St., Plovdiv</dd></div>
+          <div><dt>Hours</dt><dd>Monday – Saturday, <span class="nums">09:00–18:00</span></dd></div>
+          <div><dt>Products</dt><dd>professional colour and hair care, ammonia-free root colour</dd></div>
+        </dl>
+        <div class="salon-text">
+          <h2 id="salon-h" class="head" data-reveal>The salon</h2>
+          <p class="salon-para" data-reveal>Griva is at 12&nbsp;Primerna&nbsp;St., in the centre of Plovdiv. The walls are blush pink. Daylight comes in through the large window onto the street, so you see your hair colour as it really is. Iva seats you at one of the two chairs in front of the round mirrors.</p>
+        </div>
+      </div>
+
+      <div class="salon-photos">
+        <figure class="sp sp-a shutter" data-reveal>
+          <img src="../img/griva-stol.jpg" width="1152" height="1536" loading="lazy" alt="Aubergine velvet chair in front of a round brass-framed mirror, with an oak counter and brown glass bottles to the side">
+          <figcaption class="small">The chair at the mirror</figcaption>
+        </figure>
+        <figure class="sp sp-b shutter" data-reveal>
+          <img src="../img/griva-prozorets.jpg" width="1024" height="1536" loading="lazy" alt="Monstera in a clay pot by the large window onto the street, sunlight on the pink wall">
+          <figcaption class="small">The window onto the street</figcaption>
+        </figure>
+        <figure class="sp sp-c shutter" data-reveal>
+          <img src="../img/griva-mivka.jpg" width="905" height="1207" loading="lazy" alt="Hair-washing basin with an aubergine velvet seat, folded pink towels on the shelf beside it">
+          <figcaption class="small">The wash basin</figcaption>
+        </figure>
+        <figure class="sp sp-d shutter" data-reveal>
+          <img src="../img/griva-instrumenti.jpg" width="897" height="1196" loading="lazy" alt="Two pairs of scissors, a comb, two clips and a round brush on a terrazzo worktop">
+          <figcaption class="small">Scissors, comb and brush</figcaption>
+        </figure>
+        <figure class="sp sp-e shutter" data-reveal>
+          <img src="../img/griva-raft.jpg" width="906" height="680" loading="lazy" alt="Oak shelf with pump bottles and plain white tubes, a brass lamp above it and a green plant on the right">
+          <figcaption class="small">The product shelf</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Every tenth haircut and the voucher -->
+  <section class="gift" id="podarak" aria-labelledby="loyal-h">
+    <div class="wrap gift-grid">
+      <div class="gift-part">
+        <div class="tally" data-reveal aria-hidden="true">
+          <p class="tally-top"><span>Haircuts</span><span class="nums">9 of 10</span></p>
+          <ol class="tally-row">
+            <li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li><li class="free">10</li>
+          </ol>
+          <p class="tally-foot">The next one is free</p>
+        </div>
+        <h2 id="loyal-h" class="head gift-h" data-reveal>Every tenth haircut is free</h2>
+        <p data-reveal>Women's, men's and children's haircuts all count. We recognise you by the phone number you book with. If you come in without booking, we add the haircut afterwards.</p>
+        <p data-reveal>When you book, the site tells you which haircut it will be. The tenth is free. We will remind you in the salon too.</p>
+      </div>
+      <div class="gift-part">
+        <div class="voucher" data-reveal aria-hidden="true">
+          <div class="voucher-main">
+            <p class="v-name">Griva</p>
+            <p class="v-what">Gift voucher</p>
+          </div>
+          <p class="v-price nums">20 €</p>
+        </div>
+        <h2 class="head gift-h" data-reveal>Give a salon visit as a gift</h2>
+        <p data-reveal>The voucher is valid for any service in the salon. You choose the value, from 20&nbsp;€ upwards. You buy it in the salon: call us and we will have it ready.</p>
+        <a class="button button-bone gift-call" href="tel:+359850000001" data-reveal>Call: +359 850 000 001</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <h2 id="proof-h" class="head proof-h" data-reveal>Reviews</h2>
+    </div>
+    <div class="reviews" id="otzivi" hidden>
+      <div class="reviews-head wrap">
+        <p class="reviews-sample">Sample reviews. On your own site, your Google reviews appear here.</p>
+      </div>
+      <div class="reviews-track" id="reviews-track" tabindex="0" role="region" aria-label="Sample reviews. Use the arrow keys to scroll.">
+        <ul class="reviews-list" id="reviews-list" aria-label="Sample reviews"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- One word is the button -->
+  <a class="band" href="#zapazi" aria-labelledby="band-word" aria-describedby="band-say">
+    <span class="band-say" id="band-say">Pick an available time in the calendar. We will call you to confirm it.</span>
+    <svg class="band-arrow" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M12 36 36 12M16 12h20v20" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+    <span class="band-word" id="band-word">Book</span>
+  </a>
+
+  <!-- Contact -->
+  <section class="contact" id="kontakti" aria-labelledby="contact-h">
+    <h2 id="contact-h" class="head contact-h wrap">Contact</h2>
+    <ul class="rows">
+      <li class="row"><span>Griva hair salon</span></li>
+      <li class="row"><a href="#" data-demo="map">12&nbsp;Primerna&nbsp;St.</a></li>
+      <li class="row"><span>Plovdiv, city centre</span></li>
+      <li class="row"><span>Monday&nbsp;– Saturday <span class="nums">09:00–18:00</span></span></li>
+      <li class="row row-phone"><a class="nums" href="tel:+359850000001">+359 850 000 001</a></li>
+    </ul>
+    <div class="contact-more wrap">
+      <p>Closed on Sundays.</p>
+      <div class="social contact-social">
+        <a class="button button-bone social-btn social-viber" href="viber://chat?number=%2B359850000001" aria-label="Message us on Viber: +359 850 000 001"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602c-.167 0-.303.135-.304.302 0 .167.133.303.3.305 1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334.002.167.14.3.307.3.166-.002.3-.138.3-.304-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695c-.19-.032-.4.005-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948-.008.046-.01.093-.007.14 0 .136.022.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014c.13.042.265.064.402.063.046.002.092 0 .138-.008.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248-.217-.383-.454-.756-.71-1.115-.25-.34-.826-1.033-.83-1.035-.137-.165-.31-.265-.502-.297zm4.49.88c-.158.002-.29.124-.3.282-.01.167.115.312.282.324 1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57-.002.168.13.306.3.31.166.003.305-.13.31-.297.025-1.175-.334-2.193-1.067-2.994-.74-.81-1.777-1.253-3.05-1.346h-.024zm.463 1.63c-.16.002-.29.127-.3.287-.008.167.12.31.288.32.523.028.875.175 1.113.422.24.245.388.62.416 1.164.01.167.15.295.318.287.167-.008.295-.15.287-.317-.03-.644-.215-1.178-.58-1.557-.367-.378-.893-.574-1.52-.607h-.018z"/></svg><span>Viber</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="The salon's Instagram"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg><span>Instagram</span></a>
+        <a class="button button-bone social-btn" href="#" data-demo="social" aria-label="The salon's TikTok"><svg class="social-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></a>
+      </div>
+    </div>
+    <div class="map wrap">
+      <div class="map-frame map-demo"><p>The map with your salon's address goes here.</p></div>
+      <div class="map-how">
+        <h3 class="map-h" id="kak">How to get here</h3>
+        <p>The entrance is from the street, on the ground floor. There is a paid car park two minutes' walk away.</p>
+        <a class="button button-accent map-go" href="#" data-demo="map">Directions on Google Maps</a>
+        <a class="link-plain" href="#" data-demo="map">View the salon on Google Maps</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-top wrap">
+    <div class="foot-invite">
+      <p class="foot-line">See you soon at 12&nbsp;Primerna&nbsp;St.</p>
+      <a class="button button-ink" href="#zapazi">Book now</a>
+    </div>
+    <ul class="foot-links">
+      <li><a class="link" href="#" data-demo="social">Instagram</a></li>
+      <li><a class="link" href="#" data-demo="social">TikTok</a></li>
+      <li><a class="link" href="#" data-demo="map">Google Maps</a></li>
+      <li><a class="link" href="viber://chat?number=%2B359850000001">Viber</a></li>
+      <li><a class="link lang-foot" href="../index.html" hreflang="bg" lang="bg">Български</a></li>
+    </ul>
+  </div>
+  <div class="foot-legal wrap">
+    <p>Demo site. The salon, address, phone numbers, clients and reviews are made up. The photographs were created with artificial intelligence.</p>
+    <button class="link-plain foot-reset" type="button" data-demo-reset>Start the demo over</button>
+    <a class="link-plain" href="#top">Back to the top</a>
+  </div>
+  <p class="foot-name" aria-hidden="true">Griva</p>
+</footer>
+
+<script src="../js/config.js?v=1"></script>
+<script src="../js/schedule.js?v=1"></script>
+<script src="../js/demo.js?v=1"></script>
+<script src="../js/booking.js?v=1"></script>
+<script src="../js/site.js?v=1"></script>
+</body>
+</html>

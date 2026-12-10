@@ -1,0 +1,500 @@
+/* Грива (демо) — панел на салона: заявки, график за деня, клиенти и писмо до тях.
+   Същите два цвята и същите два шрифта като сайта: светла основа и тъмен текст.
+   Главното действие е плътен тъмен блок, второстепенното е рамка. Зелено и червено има
+   само като малък знак или етикет до думата („потвърден“, „не дойде“), никога без дума. */
+:root {
+  color-scheme: light;
+  --bg: #edccbe;         /* основа; текст върху тъмните блокове */
+  --surface: #e8c2b2;    /* картички, редове, полета */
+  --surface-2: #e2b7a6;  /* една стъпка по-тъмно: горната лента, при посочване, тихи етикети */
+  --line: #e2b7a6;       /* тиха рамка около панелите */
+  --ink: #351a2b;        /* текст; запълване на главния бутон и на избраното */
+  --muted: #62404f;      /* второстепенен текст: над 4.5:1 и върху --surface-2 */
+  --accent: #351a2b;
+  --accent-2: #62404f;   /* главният бутон при посочване */
+  --accent-ink: #edccbe;
+  --pending: #351a2b;    /* чака потвърждение: плътно тъмно */
+  --confirmed: #1f5b3a;  /* потвърден, дойде */
+  --block: #351a2b;      /* заето време: рамка без запълване */
+  --danger: #8f1d1d;     /* не дойде, грешка, „Изтрий“ */
+  --font: 'Jost', system-ui, sans-serif;
+  --display: 'Noto Serif Display', Georgia, serif;
+  --edge: 1rem;          /* поле от ръба на екрана */
+  --wide: 95rem;         /* най-голяма ширина на работния екран */
+  --pad-x: max(var(--edge), calc((100% - var(--wide)) / 2 + var(--edge)));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration-thickness: 0.07em; text-underline-offset: 0.2em; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nums { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+::selection { background: var(--ink); color: var(--bg); }
+
+/* ---------- бутони и полета ---------- */
+/* всеки бутон е висок поне 44px, за да се уцелва с пръст; рамката му е неговата граница */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 2.75rem; min-height: 2.75rem; max-width: 100%; padding: 0.375rem 1rem; border: 1px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); font-family: var(--font); font-size: 1rem; font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* taste-skill-ignore: границата на бутона */
+.btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn:disabled { border-color: var(--surface-2); background: var(--surface-2); color: var(--muted); cursor: default; }
+.btn-sm { font-size: 0.875rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease; }
+  .btn:not(:disabled):active { transform: scale(0.98); }
+}
+.link-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.2em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { background: var(--surface-2); }
+  .btn-primary:not(:disabled):hover { border-color: var(--accent-2); background: var(--accent-2); }
+  /* връзките и бутоните като връзки също отговарят на мишката */
+  a:hover, .link-btn:not(:disabled):hover { text-decoration-thickness: 0.14em; }
+  a.btn:hover { text-decoration: none; }
+}
+.fld { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 0; }
+.fld-label { font-size: 0.875rem; font-weight: 500; }
+/* полетата са с шрифт 16px: телефонът не приближава екрана при писане */
+.field { width: 100%; min-height: 3rem; padding: 0.625rem 0.75rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--surface); color: var(--ink); font-size: 1rem; line-height: 1.4; } /* taste-skill-ignore: границата на полето */
+.field::placeholder { color: var(--muted); opacity: 1; }
+select.field { cursor: pointer; }
+.field:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.field[aria-invalid="true"] { border-color: var(--danger); outline: 2px solid var(--danger); outline-offset: -2px; }
+.field[aria-invalid="true"]:focus-visible { outline: 3px solid var(--danger); outline-offset: 1px; }
+.fld-err { display: block; font-size: 0.875rem; font-weight: 500; color: var(--danger); }
+.msg { min-height: 1.5em; font-size: 0.9375rem; font-weight: 500; }
+/* когато резултатът се доведе в екрана, не опира в ръба и не остава под залепения ред */
+.msg, #add-see { scroll-margin: 4.5rem 0 1rem; }
+.msg:empty { min-height: 0; }
+
+/* ---------- вход ---------- */
+.login { min-height: 100svh; display: grid; place-items: center; padding: 1.5rem var(--edge); }
+.login-box { width: min(22rem, 100%); display: flex; flex-direction: column; gap: 1rem; }
+.login-title { font-family: var(--display); font-weight: 500; font-size: 1.75rem; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; }
+.check { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-size: 0.9375rem; cursor: pointer; }
+/* отметката е в двата цвята на панела: рамка, а когато е отметната, плътно тъмно със светла чавка */
+.check input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center; width: 1.5rem; height: 1.5rem; margin: 0; border: 1px solid var(--ink); border-radius: 2px; background: transparent; cursor: pointer; }
+.check input:checked { background: var(--ink); }
+.check input:checked::before { content: ''; width: 0.875rem; height: 0.875rem; background: var(--bg); clip-path: polygon(13% 47%, 2% 60%, 38% 92%, 98% 22%, 86% 11%, 37% 67%); }
+.demo-note { padding: 0.75rem 0.875rem; border-radius: 2px; background: var(--surface); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.login-box > p > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ---------- горна лента ---------- */
+/* на телефон и таблет лентата остава горе на страницата, а под нея се залепя редът с частите;
+   на широк екран е обратно: лентата стои залепена */
+.bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 0.75rem; min-height: 3.5rem; padding: 0.375rem var(--pad-x); background: var(--surface-2); color: var(--ink); }
+.bar-name { font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.bar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-left: auto; }
+.bar .btn { flex: none; padding-inline: 0.875rem; }
+/* „Обновено 14:32“ се вижда от таблет нагоре; кратките резултати от действията излизат долу на екрана на всяка ширина */
+.bar-updated { display: none; margin-right: 0.5rem; font-size: 0.875rem; color: var(--muted); white-space: nowrap; }
+@media (min-width: 36em) { .bar-updated { display: inline; } }
+@media (hover: hover) and (pointer: fine) { .bar .btn:not(:disabled):hover { background: var(--bg); } }
+
+/* лентата на демото: тъмен блок със светъл текст, както на сайта */
+.demo-banner { padding: 0.625rem var(--pad-x) 0; background: var(--ink); color: var(--bg); font-size: 0.9375rem; line-height: 1.4; }
+.demo-banner-say { text-wrap: pretty; }
+.demo-banner-say strong { font-weight: 500; }
+.demo-banner-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
+.demo-banner-acts a, .demo-banner-acts .link-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; font-weight: 500; color: inherit; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.2em; }
+/* „Започни отначало“ е същият бутон с рамка като в лентата на сайта: рамката е по-ниска от мястото за натискане */
+.demo-banner-acts .link-btn { position: relative; isolation: isolate; justify-content: center; padding: 0 0.75rem; text-decoration: none; }
+.demo-banner-acts .link-btn::before { content: ''; position: absolute; inset: 0.375rem 0; z-index: -1; border: 2px solid var(--bg); border-radius: 2px; }
+.demo-banner-acts .link-btn:active { color: var(--ink); }
+.demo-banner-acts .link-btn:active::before { background: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .demo-banner-acts a:hover { text-decoration-thickness: 0.14em; }
+  .demo-banner-acts .link-btn:hover { color: var(--ink); }
+  .demo-banner-acts .link-btn:hover::before { background: var(--bg); }
+}
+@media (max-width: 47.99em) { .demo-banner-acts .link-btn { margin-left: auto; } }
+.demo-banner :focus-visible { outline-color: var(--bg); outline-offset: 1px; }
+@media (min-width: 48em) {
+  .demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 0 2rem; padding-block: 0; }
+  .demo-banner-acts { flex: none; }
+}
+
+/* ---------- ред с частите на панела ---------- */
+/* стои залепен горе, докато страницата се превърта: от всяко място се стига до заявките, деня, формата, клиентите и писмото */
+.jump { position: sticky; top: 0; z-index: 4; display: flex; padding: 0 max(0.25rem, calc(var(--edge) - 0.625rem)); background: var(--surface-2); overflow-x: auto; scrollbar-width: none; }
+.jump::-webkit-scrollbar { display: none; }
+.jump a { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-width: 2.75rem; min-height: 3rem; padding: 0 0.625rem; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
+.jump a:focus-visible { outline-offset: -3px; }
+/* частта, в която си: черта под думата */
+.jump a { border-block: 3px solid transparent; }
+.jump a[aria-current] { border-bottom-color: var(--ink); }
+.jump .count { min-width: 1.5rem; height: 1.5rem; margin: 0; padding: 0 0.375rem; vertical-align: 0; }
+@media (hover: hover) and (pointer: fine) { .jump a:hover { background: var(--bg); } }
+@media (max-width: 22.49em) {
+  .jump a { padding: 0 0.3rem; font-size: 0.875rem; }
+}
+
+/* ---------- подредба ---------- */
+/* телефон: една колона, панелите са на цялата ширина и ги дели по-тъмна ивица */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 0 4rem; }
+.col { display: contents; }
+/* телефон: при скок панелът застава точно под залепения ред; ивицата над него остава скрита под реда */
+.panel { min-width: 0; padding: 1.5rem var(--edge) 1.75rem; scroll-margin-top: 2.5rem; container: panel / inline-size; }
+.panel-title[tabindex="-1"]:focus { outline: none; }
+@media (max-width: 47.99em) {
+  .panel { border-top: 0.5rem solid var(--surface-2); }
+  .panel-pending { border-top: 0; }
+}
+/* таблет: две колони: заявките и месецът вляво, денят и формата вдясно; под тях клиентите до писмото */
+@media (min-width: 48em) {
+  :root { --edge: 1.5rem; }
+  .layout { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 1rem; align-items: start; max-width: var(--wide); margin-inline: auto; padding: 1rem var(--edge) 4rem; }
+  .col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .col-c { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: stretch; }
+  .panel { padding: 1rem; border: 1px solid var(--line); border-radius: 2px; scroll-margin-top: 3.75rem; } /* taste-skill-ignore: тиха рамка на панел в работен екран */
+  /* клиентите са дълъг списък: панелът е висок колкото съседа си и списъкът се превърта вътре */
+  .panel-clients { display: flex; flex-direction: column; min-height: 30rem; }
+  /* списъкът никога не е по-висок от екрана: търсачката, редовете и бележката под тях се виждат заедно */
+  .panel-clients .clients { flex: 1 1 0; min-height: 0; max-height: calc(100vh - 12rem); align-content: start; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--muted) var(--surface-2); }
+  .panel-clients .clients-note { margin: 0.625rem 0 0; }
+}
+@media (min-width: 64em) {
+  .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem; padding-top: 1.25rem; }
+  .col { gap: 1.25rem; }
+  .panel { padding: 1.25rem; }
+}
+/* широк екран: три колони: заявките, денят и формата, а вдясно месецът над клиентите и писмото.
+   Месецът е горе на третата колона, за да се вижда на първия екран, колкото и заявки да чакат.
+   Колоните са независими, затова между панелите не остава празно. Клиентите са високи колкото списъка си
+   (най-много един екран), за да не остава празна ивица под последния ред. */
+@media (min-width: 85em) {
+  .bar { position: sticky; top: 0; }
+  .layout { grid-template-columns: minmax(0, 20fr) minmax(0, 25fr) minmax(0, 23fr); grid-template-rows: auto 1fr; align-items: stretch; }
+  .col-a { display: contents; }
+  .panel-pending { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .panel-cal { grid-column: 3; grid-row: 1; align-self: start; }
+  .col-b { grid-column: 2; grid-row: 1 / span 2; }
+  .col-c { grid-column: 3; grid-row: 2; display: flex; }
+  .panel { scroll-margin-top: 4.25rem; }
+  .panel-clients { flex: 0 0 auto; min-height: 0; }
+  .panel-clients .clients { flex: 0 1 auto; }
+  /* редът с частите тук не е нужен за окото; остава за клавиатурата и се показва, щом фокусът влезе в него */
+  .jump { position: absolute; top: 0; left: 0; right: 0; z-index: 6; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .jump:focus-within { height: auto; overflow-x: auto; clip-path: none; }
+}
+.panel-title { font-family: var(--font); font-weight: 500; font-size: 1.25rem; line-height: 1.25; }
+.panel-hint { max-width: 44rem; margin: 0.375rem 0 1rem; font-size: 0.875rem; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; margin-left: 0.25rem; padding: 0 0.5rem; border-radius: 2px; background: var(--pending); color: var(--accent-ink); font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; vertical-align: 0.12em; }
+.count-quiet { background: var(--surface-2); color: var(--ink); }
+.count:empty { display: none; }
+.empty { padding: 0.75rem 0; color: var(--muted); }
+
+/* ---------- заявки ---------- */
+.panel-pending { display: flex; flex-direction: column; }
+.pending { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.req { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-radius: 2px; background: var(--surface); }
+.req-when { font-size: 1.125rem; font-weight: 500; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.req-who { font-weight: 500; }
+.req-svc, .ev-svc { font-weight: 400; color: var(--muted); }
+.req-note { font-size: 0.9375rem; }
+.lang-badge { display: inline-block; padding: 0.05rem 0.35rem; border-radius: 2px; background: var(--ink); color: var(--bg); font-size: 0.8125rem; font-weight: 500; line-height: 1.3; text-decoration: none; vertical-align: 0.08em; }
+.req-contact, .req-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* бутонът за връзка е на цял ред: думата вляво, номерът или адресът след нея; дълъг адрес минава на втори ред и се пренася пред „@“ */
+.req-contact .btn { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0 0.5rem; padding-block: 0.5rem; text-align: left; }
+.req-contact .ct-v { min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+/* „Потвърди“ е на цял ред: главното действие се уцелва с палец */
+.req-actions { margin-top: 0.25rem; }
+.req-actions .btn-primary[data-confirm] { flex: 1 1 100%; }
+.req-actions .del-btn { margin-left: auto; }
+/* най-тесните телефони: второто изречение слиза под списъка, а „Изтрий“ остава на реда на бутоните */
+@media (max-width: 22.49em) {
+  .panel-pending .hint-demo { order: 1; margin: 1rem 0 0; }
+  .panel-pending .panel-hint:not(.hint-demo) { margin-bottom: 0.75rem; }
+  .req { padding: 0.875rem; }
+  .req-actions { gap: 0.375rem; }
+  .req-actions .btn { padding-inline: 0.625rem; }
+}
+/* с мишка картата е по-ниска: бутоните са 40px, телефонът и имейлът делят ред, когато се събират;
+   лаптоп с екран за докосване остава с големите места за натискане */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .req { gap: 0.4rem; padding: 0.875rem; }
+  .req .btn { min-height: 2.5rem; }
+  .req .link-btn { min-height: 2.5rem; }
+  .req-contact .btn { flex: 1 1 auto; padding-block: 0.375rem; }
+}
+
+/* кое поред е подстригването */
+.loy { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 2px; background: var(--bg); color: var(--ink); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+.loy.is-free { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- ден ---------- */
+/* денят е вляво като другите заглавия; двете стрелки са една до друга вдясно, под палеца */
+.day-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem; }
+.day-nav .btn { grid-row: 1; padding-inline: 0; }
+#prev-day { grid-column: 2; }
+#next-day { grid-column: 3; }
+/* единственото голямо заглавие на екрана: денят, който се гледа */
+.day-title { grid-column: 1; grid-row: 1; min-width: 0; font-family: var(--display); font-weight: 500; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.day-meta { margin: 0.625rem 0 0.25rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.day-hint { margin: 0 0 1rem; max-width: 34rem; font-size: 0.875rem; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.day-hint[hidden] + .timeline { margin-top: 0.75rem; }
+.timeline { display: flex; flex-direction: column; gap: 0.375rem; }
+.timeline .t { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* свободно време напред: празно място с прекъсната рамка; минало свободно време е само ред текст */
+.slot-free { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; min-height: 2.875rem; padding: 0 0.75rem 0 1rem; border: 1px dashed var(--muted); border-radius: 2px; color: var(--muted); font-size: 0.9375rem; }
+.slot-free .t { color: var(--ink); }
+.slot-free .link-btn { margin-left: auto; color: var(--ink); font-weight: 500; }
+.slot-free.is-past { border-color: transparent; }
+.slot-free.is-past .t { color: var(--muted); font-weight: 400; }
+.slot-free.is-past .link-btn { font-weight: 400; }
+/* „сега 11:20“: черта между това, което мина, и това, което предстои */
+.now-line { display: flex; align-items: center; gap: 0.625rem; margin: 0.25rem 0; scroll-margin-top: 6rem; font-size: 0.875rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.now-line::after { content: ''; flex: 1; height: 2px; background: var(--ink); }
+.ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: start; padding: 0.75rem 0.75rem 0.75rem 1rem; border: 1px solid transparent; border-radius: 2px; background: var(--surface); color: var(--ink); } /* taste-skill-ignore: рамката е знакът за заето време */
+button.ev { width: 100%; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ev .t, .ev-body { grid-column: 1; }
+.ev-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1.5rem; line-height: 1; color: var(--muted); }
+.ev-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.ev-title { font-weight: 500; }
+/* състоянието е дума; квадратчето пред нея само помага на окото */
+.ev-label { font-size: 0.875rem; color: var(--muted); }
+.ev-label::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.4rem; background: var(--confirmed); }
+.ev.is-pending .ev-label::before { background: var(--pending); }
+.ev.is-noshow .ev-label::before { background: var(--danger); }
+.ev.is-block .ev-label::before { border: 2px solid var(--block); background: none; }
+/* заето време: рамка без запълване */
+.ev.is-block { border-color: var(--block); background: transparent; }
+.ev.is-noshow .ev-title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ev-loy { margin-top: 0.3rem; }
+@media (prefers-reduced-motion: no-preference) { button.ev { transition: background-color 140ms ease; } }
+@media (hover: hover) and (pointer: fine) {
+  button.ev:hover { background: var(--surface-2); }
+  button.ev.is-block:hover { background: var(--surface); }
+  button.ev:hover .ev-go { color: var(--ink); }
+}
+/* по-широк панел: часът е в своя колона вляво */
+@container panel (min-width: 26rem) {
+  .ev { grid-template-columns: 7.25rem minmax(0, 1fr) auto; gap: 0.75rem; }
+  .ev .t { grid-column: 1; }
+  .ev-body { grid-column: 2; }
+  .ev-go { grid-column: 3; grid-row: 1; }
+  .slot-free .t { flex: none; width: 7.25rem; margin-right: 0; }
+}
+
+/* ---------- добавяне ---------- */
+.add-form { display: flex; flex-direction: column; gap: 0.875rem; margin-top: 1rem; }
+.add-form .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+/* денят е с думи („Вт, 8 дек (днес)“) и взема повече място от часа; на най-тесния екран двете са едно под друго */
+.add-form .row .fld { flex: 1 1 6.5rem; }
+.add-form .row .fld:first-child { flex: 2 1 12rem; }
+/* на телефон „Добави“ е на цял ред */
+.add-form > .btn { align-self: stretch; }
+@container panel (min-width: 30rem) { .add-form > .btn { align-self: flex-start; min-width: 10rem; } }
+.add-form > .link-btn { align-self: flex-start; margin-top: -0.75rem; font-weight: 500; }
+.kind-booking, .kind-block { display: flex; flex-direction: column; gap: 0.875rem; }
+.seg { display: flex; gap: 0.375rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.seg label { position: relative; flex: 1; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.375rem 0.5rem; border: 1px solid var(--ink); border-radius: 2px; font-weight: 500; line-height: 1.25; text-align: center; } /* taste-skill-ignore: границата на превключвателя */
+.seg input:checked + span { background: var(--ink); color: var(--bg); }
+.seg input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .seg input:not(:checked):hover + span { background: var(--surface-2); } }
+.client-peek { font-size: 0.9375rem; color: var(--muted); }
+.client-peek:empty { display: none; }
+.client-peek b { color: var(--ink); font-weight: 500; }
+.kind-booking .panel-hint, .panel-promo .add-form .panel-hint { margin: 0; }
+
+/* ---------- клиенти ---------- */
+.client-search { margin: 0 0 0.75rem; max-width: 30rem; }
+/* кръстчето за изчистване е в цвета на текста, а мястото за натискане е 44px */
+.client-search .field { padding-block: 0; }
+.client-search .field::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 2.75rem; height: 2.75rem; margin: 0 -0.75rem 0 0; background: var(--ink); cursor: pointer; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' fill='none' stroke='%23351a2b' stroke-width='1.6'/%3E%3C/svg%3E") center / 1rem 1rem no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' fill='none' stroke='%23351a2b' stroke-width='1.6'/%3E%3C/svg%3E") center / 1rem 1rem no-repeat; }
+.clients { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
+.clients > .empty { grid-column: 1 / -1; }
+.client { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1rem; align-items: baseline; align-content: start; padding: 0.75rem 1rem 0.125rem; border-radius: 2px; background: var(--surface); }
+.client-main { display: contents; }
+.client-name { grid-column: 1; grid-row: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.client-meta { grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+/* телефонът е връзка: мястото за натискане е по-високо от реда, без да го раздалечава */
+.client-tel { padding-block: 0.8rem; color: var(--ink); white-space: nowrap; }
+.client-n { grid-column: 2; grid-row: 1; font-size: 0.875rem; color: var(--muted); text-align: right; white-space: nowrap; }
+.client-n b { font-size: 1.25rem; font-weight: 500; color: var(--ink); }
+.client-next { grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); }
+.client-next.is-free { color: var(--ink); font-weight: 500; }
+.client-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
+/* „Иска промоции“ е етикет като „1-во подстригване“: запълнен, без рамка, за да не прилича на бутон.
+   На телефон е на свой ред над двете действия, с мишка е в края на техния ред. */
+.client-promo { order: -1; flex: 0 0 100%; margin-top: 0.3rem; }
+.client-promo span { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 2px; background: var(--bg); font-size: 0.8125rem; font-weight: 500; }
+.client .link-btn { font-size: 0.875rem; }
+.clients-note { margin: 0.75rem 0 0; }
+#clients-more { width: 100%; margin-top: 0.75rem; }
+/* с мишка редът на клиента е нисък: име и брой, под тях телефон и кое е следващото, накрая двете действия
+   (не и на лаптоп с екран за докосване) */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .client { gap: 0 0.75rem; padding: 0.5rem 0.75rem 0; }
+  .client-n b { font-size: 1.0625rem; }
+  .client-meta { grid-column: 1; }
+  .client-tel { padding-block: 0; }
+  .client-next { grid-column: 2; grid-row: 2; justify-self: end; text-align: right; }
+  .client-acts { gap: 0 1.25rem; }
+  .client-promo { order: 1; flex: 0 0 auto; margin: 0 0 0 auto; }
+  .client .link-btn { min-height: 2rem; }
+}
+
+/* ---------- календар за месеца ---------- */
+.cal-nav { display: flex; align-items: center; gap: 0.5rem; }
+.cal-title { flex: 1; min-width: 0; text-align: center; }
+.cal-nav .btn { flex: none; padding-inline: 0.75rem; }
+.cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.cal-week { margin: 1rem 0 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted); text-align: center; }
+/* в клетката: датата горе вляво (тихо), броят клиенти долу вдясно (силно) */
+.cal-day { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 3.25rem; padding: 0.3rem 0.3rem 0.35rem; border: 2px solid transparent; border-radius: 2px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal-day .cd-n { font-size: 0.875rem; line-height: 1; color: var(--muted); }
+.cal-day .cd-c { align-self: flex-end; font-size: 1.125rem; font-weight: 500; line-height: 1; }
+.cal-day .cd-x { display: none; align-self: flex-end; font-size: 0.8125rem; line-height: 1; color: var(--muted); }
+/* чака потвърждение: плътно квадратче; заето време: празно квадратче */
+.cal-day .cd-p { position: absolute; top: 0.3rem; right: 0.3rem; width: 0.5rem; height: 0.5rem; background: var(--pending); }
+.cal-day .cd-b { position: absolute; left: 0.3rem; bottom: 0.35rem; width: 0.5rem; height: 0.5rem; border: 2px solid var(--block); }
+.cal-day.is-past, .cal-day.is-closed { background: transparent; }
+.cal-day.is-past .cd-c { font-weight: 400; color: var(--muted); }
+.cal-day.is-today { border-color: var(--ink); }
+.cal-day.is-today .cd-n { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 0.15em; }
+.cal-day.is-sel { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.cal-day.is-sel .cd-n, .cal-day.is-sel .cd-c, .cal-day.is-sel .cd-x { color: var(--bg); }
+.cal-day.is-sel .cd-p { background: var(--bg); }
+.cal-day.is-sel .cd-b { border-color: var(--bg); }
+.cal-day:disabled { background: transparent; cursor: default; }
+.cal-pad { min-height: 3.25rem; }
+@media (prefers-reduced-motion: no-preference) { .cal-day { transition: background-color 140ms ease; } }
+@media (hover: hover) and (pointer: fine) {
+  .cal-day:not(:disabled):not(.is-sel):hover { background: var(--surface-2); }
+}
+/* тесен телефон: по-малко разстояние между дните, за да е всеки ден широк поне 44px;
+   на най-тесния (320px) решетката стига до двата ръба на екрана */
+@media (max-width: 23.99em) {
+  .cal-week, .cal-grid { gap: 2px; }
+}
+@media (max-width: 21.24em) {
+  .cal-week, .cal-grid { gap: 1px; margin-inline: calc(-1 * var(--edge)); }
+}
+@container panel (min-width: 26rem) {
+  .cal-day, .cal-pad { min-height: 3.75rem; }
+  .cal-day { padding: 0.375rem 0.4rem 0.4rem; }
+  .cal-day .cd-x { display: block; }
+  .cal-day .cd-p { top: 0.4rem; right: 0.4rem; }
+  .cal-day .cd-b { left: 0.4rem; bottom: 0.4rem; }
+}
+/* легендата: едно изречение за числото и двата знака, каквито са в клетките */
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 0.875rem; font-size: 0.875rem; color: var(--muted); }
+.cal-legend > span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.lg-p { display: inline-block; width: 0.5rem; height: 0.5rem; background: var(--pending); }
+.lg-b { display: inline-block; width: 0.5rem; height: 0.5rem; border: 2px solid var(--block); }
+
+/* ---------- картичка на клиента ---------- */
+/* на телефон излиза отдолу на цялата ширина; на по-широк екран е в средата */
+.sheet { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: 0; background: var(--bg); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.sheet::backdrop { background: rgba(53, 26, 43, 0.6); }
+.sheet-inner { display: flex; flex-direction: column; gap: 0.875rem; padding: 0 1rem calc(1.35rem + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 36em) {
+  .sheet { width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; border-radius: 2px; }
+  .sheet-inner { padding: 0 1.25rem 1.35rem; }
+}
+/* денят, часът и кръстчето остават горе, когато картичката се превърта (нисък телефон) */
+.sh-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1rem -0.375rem; padding: 0.625rem 1rem 0.375rem; background: var(--bg); }
+@media (min-width: 36em) { .sh-head { margin-inline: -1.25rem; padding-inline: 1.25rem; } }
+.sh-when { font-size: 1.125rem; font-weight: 500; }
+.sh-close { flex: none; padding: 0; }
+.sh-name { font-family: var(--font); font-weight: 500; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.sh-name .lang-badge { vertical-align: 0.3em; }
+.sh-sub { font-size: 0.9375rem; color: var(--muted); }
+/* етикетът на състоянието: плътен, с дума вътре */
+.sh-st { display: inline-block; margin-right: 0.35rem; padding: 0.15rem 0.5rem; border-radius: 2px; background: var(--ink); color: var(--accent-ink); font-size: 0.875rem; font-weight: 500; }
+.sh-st.is-pending { background: var(--pending); }
+.sh-st.is-confirmed { background: var(--confirmed); }
+.sh-st.is-noshow { background: var(--danger); }
+.sh-contact { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sh-contact .btn { flex: 1 1 auto; }
+.sh-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0.5rem 1rem; margin: 0; padding: 0.5rem 1rem; border-radius: 2px; background: var(--surface); }
+.sh-facts dt { font-size: 0.875rem; color: var(--muted); }
+.sh-facts dd { margin: 0; padding: 0.25rem 0; overflow-wrap: anywhere; }
+.sh-facts dd:has(> a) { padding: 0; }
+.sh-facts a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.sh-loy { display: flex; flex-direction: column; gap: 0.5rem; }
+.sh-visit b { font-weight: 500; }
+/* десетте квадратчета: минали (запълнени тихо), сегашното (тъмно, с втора рамка), предстоящи (само рамка) */
+.sh-tally { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 3px; }
+.sh-tally li { display: flex; align-items: center; justify-content: center; height: 2rem; border: 1px solid var(--muted); border-radius: 2px; color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; } /* taste-skill-ignore: рамката е самото квадратче на брояча */
+.sh-tally .is-done { background: var(--muted); color: var(--bg); }
+.sh-tally .is-now { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 500; outline: 1px solid var(--accent); outline-offset: 2px; }
+.sh-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
+.sh-actions .btn { flex: 1 1 8rem; }
+/* „Изтрий“: червен текст, отделен от главните бутони */
+.del-btn { padding: 0 0.25rem; font-size: 0.9375rem; font-weight: 500; color: var(--danger); }
+.sh-del { margin: 0; }
+/* съобщението на демото вътре в картичката излиза горе, за да не покрива бутоните ѝ */
+#ev-sheet .demo-toast { inset: calc(0.75rem + env(safe-area-inset-top, 0px)) 0 auto 0; }
+
+/* ---------- писмо до клиентите ---------- */
+/* числото до заглавието остава за скрипта; двата броя (всички и тези с имейл) ги казва изречението под него */
+#promo-count { display: none; }
+.panel-promo textarea.field { min-height: 8rem; resize: vertical; line-height: 1.5; }
+/* ъгълчето за разтегляне на полето е в цвета на второстепенния текст */
+.panel-promo textarea.field::-webkit-resizer { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14 5L5 14M14 10l-4 4' fill='none' stroke='%2362404f' stroke-width='1.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+/* двата бутона са в две равни колони: „Изпрати“ не се мести, когато надписът му се смени за потвърждение */
+.panel-promo .req-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.panel-promo .req-actions .btn { padding-inline: 0.5rem; }
+.promo-phones { margin-top: 1.25rem; }
+.promo-phones summary { display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-weight: 500; cursor: pointer; }
+.promo-phones summary::before { content: '+'; flex: none; width: 1rem; font-size: 1.25rem; line-height: 1; text-align: center; }
+.promo-phones[open] summary::before { content: '–'; }
+.promo-phones summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) { .promo-phones summary:hover { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.2em; } }
+/* списъкът е дълъг: превърта се в своето място, а „Копирай телефоните“ е над него */
+.promo-list { display: flex; flex-direction: column; gap: 0.25rem; max-height: 22rem; margin: 0.75rem 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--muted) var(--surface-2); }
+.promo-list li { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 2px; background: var(--surface); font-size: 0.9375rem; }
+.promo-list li.empty { background: none; padding-inline: 0; }
+.promo-list a { display: inline-flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
+
+/* ---------- Демо: добавени елементи ---------- */
+/* второто изречение под „Чакат потвърждение“ стои плътно под първото */
+.panel-hint.hint-demo { margin-top: -0.6rem; }
+.panel-hint[hidden] + .hint-demo { margin-top: 0.375rem; }
+/* какво стана след „Потвърди“: вижда се и на телефон; рамката е като на твоята заявка */
+.pending-status { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin: 0.75rem 0 0.5rem; padding: 1rem; border: 2px solid var(--ink); border-radius: 2px; font-size: 0.9375rem; line-height: 1.45; }
+.pending-status:empty { display: none; }
+.pending-status .ps-main { font-size: 1rem; font-weight: 500; }
+.pending-status .ps-main::before { content: ''; display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.5rem; background: var(--confirmed); }
+.pending-status .ps-note { color: var(--muted); text-wrap: pretty; }
+/* връзката е в изречение: мястото за натискане е по-високо, без да раздалечава редовете */
+.pending-status .ps-note a { padding-block: 0.8rem; color: var(--ink); font-weight: 500; }
+/* заявката, направена от сайта на това устройство, и следващият клиент за деня: плътни етикети */
+.req-own, .ev-own, .ev-next { align-self: flex-start; padding: 0.15rem 0.5rem; border-radius: 2px; background: var(--ink); color: var(--bg); font-size: 0.875rem; font-weight: 500; }
+.ev-tags { display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; margin-bottom: 0.2rem; }
+.req.is-own { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* часът, до който води „Виж деня“: ограден за няколко секунди */
+.ev.is-seen { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- много едър текст (200%) или много тесен панел ---------- */
+/* мярката е в rem, затова важи и когато екранът е нормален, а буквите са двойни */
+@container panel (max-width: 16rem) {
+  .client { grid-template-columns: minmax(0, 1fr); }
+  .client-n { grid-column: 1; grid-row: auto; text-align: left; white-space: normal; }
+  .client-tel { white-space: normal; }
+  .client-search .sr-only { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: 0.875rem; font-weight: 500; }
+  .day-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .day-title { grid-column: 1 / -1; }
+  .day-nav .btn { grid-row: 2; }
+  #prev-day { grid-column: 1; }
+  #next-day { grid-column: 2; }
+  .cal-nav { flex-wrap: wrap; }
+  .cal-title { order: -1; flex: 1 1 100%; text-align: left; }
+  .cal-nav .btn { flex: 1 1 auto; }
+  .cal-week, .cal-grid { gap: 1px; }
+  .cal-week { font-size: 0.625rem; }
+  .cal-day { display: grid; justify-items: start; align-content: start; gap: 0.1rem; min-height: 2.75rem; padding: 0.1rem; overflow: hidden; }
+  .cal-day .cd-n, .cal-day .cd-c { align-self: auto; font-size: 0.6875rem; }
+  .cal-day .cd-p, .cal-day .cd-b { position: static; width: 0.375rem; height: 0.375rem; }
+  .cal-day .cd-b { border-width: 1px; }
+  .slot-free { padding: 0.375rem 0.5rem; }
+}
